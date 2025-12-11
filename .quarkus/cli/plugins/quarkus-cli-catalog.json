@@ -1,5 +1,13 @@
 {
   "version" : "v1",
-  "lastUpdate" : "01/10/2025 19:16:34",
-  "plugins" : { }
+  "lastUpdate" : "29/11/2025 11:37:57",
+  "plugins" : {
+    "tls" : {
+      "name" : "tls",
+      "type" : "extension",
+      "location" : "io.quarkus:quarkus-tls-registry-cli:3.30.1",
+      "description" : null,
+      "inProjectCatalog" : false
+    }
+  }
 }

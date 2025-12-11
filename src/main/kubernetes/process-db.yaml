@@ -3,7 +3,6 @@ apiVersion: v1
 kind: Service
 metadata:
   name: process-db
-  namespace: fscl
 spec:
   type: ClusterIP
   ports:
@@ -15,7 +14,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: process-db
-  namespace: fscl
 spec:
   replicas: 1
   selector:
@@ -26,20 +24,24 @@ spec:
       labels:
         service: process-db
     spec:
-      containers:
-        - name: postgres-process-db
-          image: postgres:17    
-          ports:
-            - containerPort: 5432
-          env:
-            - name: POSTGRES_DB
-              value: process
-            - name: POSTGRES_USER
-              value: process
-#              valueFrom:
-#                secretKeyRef:
-#                  name: process-db-credentials
-#                  key: db_username
+        securityContext:
+            runAsUser: 1000660000
+            fsGroup: 1000660000
+        containers:
+            - name: postgres-process-db
+              image: postgres:17
+              imagePullPolicy: "IfNotPresent"
+              ports:
+                - containerPort: 5432
+            env:
+                - name: POSTGRES_DB
+                  value: process
+                - name: POSTGRES_USER
+                  value: process
+#                 valueFrom:
+#                       secretKeyRef:
+#                           name: process-db-credentials
+#                           key: db_username
             - name: POSTGRES_PASSWORD
               value: fscl
 #              valueFrom:
@@ -48,3 +50,10 @@ spec:
 #                  key: db_password
             - name: POSTGRES_URL
               value: jdbc:postgresql://process-db:5432/process
+            - name: PGDATA
+              value: /var/lib/postgresql/data/process
+          volumeMounts:
+            - name: process_data
+              mountPath: /var/lib/postgresql/data
+              readonly: false
+            

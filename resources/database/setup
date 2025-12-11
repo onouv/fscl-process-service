@@ -1,0 +1,40 @@
+#!/bin/bash
+
+IMAGE_NAME="fscl.proc.db:0.2.4"
+
+function log_info() {
+  echo "$(date +'%F %H:%M:%S') INFO: $@"
+}
+
+function log_error() {
+  echo "$(date +'%F %H:%M:%S') ERROR: $@"
+
+}
+
+# return immediately if a subcommand returns non-zero
+set -e
+
+REGISTRY="$(oc get route/default-route -n openshift-image-registry -o=jsonpath='{.spec.host}')/openshift"
+if [ -z "$REGISTRY" ]; then
+  log_error "Could not retrieve internal registry from openshift"
+  exit 1
+fi
+
+log_info "Using registry: ${REGISTRY}"
+
+read -p "user name: " -s -r user
+echo
+if [ -z "$user" ]; then
+  user="process"
+fi
+read -p "password: " -s -r password
+echo
+if [ -z "$password" ]; then
+  log_error "Must provide a password."
+  exit 2
+fi
+
+log_info "building image ${IMAGE_NAME}"
+docker build --build-arg db_user_pw="$password" -t "${REGISTRY}/$IMAGE_NAME" .
+log_info "pushing image ${IMAGE_NAME}"
+docker push "${REGISTRY}/$IMAGE_NAME"
